@@ -153,6 +153,25 @@ resource "aws_route_table" "Public-route-table" {
 
   }
 }
+resource "aws_route_table_association" "Public-route-table-association-A" {
+  subnet_id      = aws_subnet.public-subnet-A.id
+  route_table_id = aws_route_table.Public-route-table.id
+}
+
+resource "aws_route_table_association" "Public-route-table-association-B" {
+  subnet_id      = aws_subnet.public-subnet-B.id
+  route_table_id = aws_route_table.Public-route-table.id
+}
+
+resource "aws_route_table_association" "Private-route-table-association-A" {
+  subnet_id      = aws_subnet.private-subnet-A.id
+  route_table_id = aws_route_table.private-route-table.id
+}
+
+resource "aws_route_table_association" "Private-route-table-association-B" {
+  subnet_id      = aws_subnet.private-subnet-B.id
+  route_table_id = aws_route_table.private-route-table.id
+}
 
 
 resource "aws_nat_gateway" "Nat-Gateway" {
@@ -197,23 +216,43 @@ resource "aws_lb_target_group" "alb-target-group" {
   }
 }
 
-resource "aws_instance" "web-ec2" {
-  instance_type = "t3.micro"
-  ami = "ami-0521cb2d60cfbb1a6"
-  security_groups = [
-    aws_security_group.web-sg.id
-  ]
-  subnet_id = aws_subnet.public-subnet-A.id
+resource "aws_alb_listener" "http" {
+  load_balancer_arn = aws_alb.Three-tier-alb.arn
+  port = 80
+  protocol = "HTTP"
 
+  default_action {
+    type = "forward"
+    target_group_arn = aws_lb_target_group.alb-target-group.arn
+  }
+}
+
+resource "aws_lb_target_group_attachment" "web1" {
+  target_group_arn = aws_lb_target_group.alb-target-group.arn
+  target_id = aws_instance.web-ec2.id
+  port = 80
+}
+
+resource "aws_lb_target_group_attachment" "app" {
+  target_group_arn = aws_lb_target_group.alb-target-group.arn
+  target_id = aws_instance.app-ec2.id
+  port = 80 
+}
+
+
+
+resource "aws_instance" "web-ec2" {
+  instance_type          = "t3.micro"
+  ami                    = "ami-0521cb2d60cfbb1a6"
+  vpc_security_group_ids = [aws_security_group.web-sg.id]
+  subnet_id              = aws_subnet.public-subnet-A.id
 }
 
 resource "aws_instance" "app-ec2" {
-  instance_type = "t3.micro"
-  ami = "ami-0521cb2d60cfbb1a6"
-  security_groups = [
-    aws_security_group.app-sg.id
-  ]
-  subnet_id = aws_subnet.private-subnet-A.id
+  instance_type          = "t3.micro"
+  ami                    = "ami-0521cb2d60cfbb1a6"
+  vpc_security_group_ids = [aws_security_group.app-sg.id]
+  subnet_id              = aws_subnet.private-subnet-A.id
 }
 
 resource "aws_db_subnet_group" "rds-subnet-group" {
