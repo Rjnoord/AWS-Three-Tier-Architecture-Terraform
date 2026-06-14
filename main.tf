@@ -244,6 +244,7 @@ resource "aws_lb_target_group_attachment" "app" {
 resource "aws_instance" "web-ec2" {
   instance_type          = "t3.micro"
   ami                    = "ami-0521cb2d60cfbb1a6"
+  key_name = "Aws-AD-LAB"
   vpc_security_group_ids = [aws_security_group.web-sg.id]
   subnet_id              = aws_subnet.public-subnet-A.id
 }
