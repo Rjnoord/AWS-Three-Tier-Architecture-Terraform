@@ -1,0 +1,11 @@
+# terraform state
+*.tfstate
+*.tfstate.*
+#terraform cache 
+.terraform/
+
+#terraform plans
+*.tfplan
+
+#crash logs
+crash.log
